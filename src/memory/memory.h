@@ -86,6 +86,7 @@ enum _bl_memory_id
     kMemoryIFR0_Fuse = MAKE_MEMORYID(kGroup_Internal, 4), // Nonvolatile information register 0. Only used by SB loader.
     kMemorySemcNor = MAKE_MEMORYID(kGroup_Internal, 8),   // SEMC Nor memory
     kMemoryFlexSpiNor = MAKE_MEMORYID(kGroup_Internal, 9),          // Flex SPI Nor memory
+	kMemoryxSpiNor = MAKE_MEMORYID(kGroup_Internal, 9),             // XSPI Nor memory
     kMemorySpifiNor = MAKE_MEMORYID(kGroup_Internal, 0xA),          // SPIFI Nor memory
     kMemoryFlashExecuteOnly = MAKE_MEMORYID(kGroup_Internal, 0x10), // Execute-only region on internal Flash
 
@@ -315,6 +316,13 @@ extern const memory_region_interface_t g_flexspiAliasAreaInterface;
 #endif // #if BL_FEATURE_FLEXSPI_ALIAS_AREA
 #endif // #if BL_FEATURE_FLEXSPI_NOR_MODULE
 
+#if BL_FEATURE_XSPI_NOR_MODULE
+extern const memory_region_interface_t g_xspiMemoryInterface;
+#if BL_FEATURE_XSPI_ALIAS_AREA
+extern const memory_region_interface_t g_xspiAliasAreaInterface;
+#endif // #if BL_FEATURE_XSPI_ALIAS_AREA
+#endif // #if BL_FEATURE_XSPI_NOR_MODULE
+
 #if BL_FEATURE_SPIFI_NOR_MODULE
 extern const memory_region_interface_t g_spifiMemoryInterface;
 #endif // #if BL_FEATURE_SPIFI_NOR_MODULE
@@ -466,6 +474,18 @@ status_t flash_mem_erase_all(void);
 
     //! @brief Get the status of flexspi configuration
     bool is_flexspi_nor_configured(void);
+
+    //! @brief Config xSPI NOR memory
+    status_t xspi_nor_mem_config(uint32_t *config);
+
+    //! @brief Erase all xSPI NOR memory
+    status_t xspi_nor_mem_erase_all(void);
+
+    //! @brief Get Property from xspi0 NOR Flash driver
+    status_t xspi_nor_get_property(uint32_t whichProperty, uint32_t *value);
+
+    //! @brief Get the status of xspi configuration
+    bool is_xspi_nor_configured(void);
 
     //@}
 

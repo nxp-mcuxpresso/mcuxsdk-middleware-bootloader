@@ -820,6 +820,11 @@ void USDHC_Init(USDHC_Type *base, const usdhc_config_t *config)
     USDHC_SetTransferInterrupt(base, false);
 }
 
+void USDHC_EnableClock(USDHC_Type *base)
+{
+    CLOCK_EnableClock(s_usdhcClock[USDHC_GetInstance(base)]);
+}
+
 void USDHC_Deinit(USDHC_Type *base)
 {
     /* Disable clock. */

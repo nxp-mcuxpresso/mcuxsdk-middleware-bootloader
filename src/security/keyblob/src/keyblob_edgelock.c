@@ -220,6 +220,7 @@ static status_t EDGELOCK_GenerateDekKeyblob(SxMU_Type *base,
     return status;
 }
 
+#if BL_FEATURE_GEN_KEYBLOB_OTFAD
 /*!
  * @brief Generate DUK key blob.
  *
@@ -286,6 +287,7 @@ static status_t EDGELOCK_GenerateDukKeyblob(SxMU_Type *base,
 
     return status;
 }
+#endif // BL_FEATURE_GEN_KEYBLOB_OTFAD
 
 /*!
  * @brief Start RNG and check it status.
@@ -326,6 +328,7 @@ static status_t EDGELOCK_EnableRNG(SxMU_Type *base)
     return status;
 }
 
+#if BL_FEATURE_GEN_KEYBLOB_IEE
 /*!
  * @brief Generate IEE key blob.
  *
@@ -407,6 +410,7 @@ static status_t EDGELOCK_GenerateIEEKeyblob(SxMU_Type *base,
 
     return status;
 }
+#endif // BL_FEATURE_GEN_KEYBLOB_IEE
 
 status_t generate_key_blob(const uint8_t *pKeyAddr,
                            const uint32_t keySize,
@@ -418,13 +422,17 @@ status_t generate_key_blob(const uint8_t *pKeyAddr,
 
     switch (keySel)
     {
+#if BL_FEATURE_GEN_KEYBLOB_OTFAD
         case KEY_BLOB_KEYSEL_OTFAD1:
         case KEY_BLOB_KEYSEL_OTFAD2:
             status = EDGELOCK_GenerateDukKeyblob(SxMU, pKeyAddr, keySize, keySel, pKeyBlobAddr, pKeyBlobSize);
             break;
+#endif // BL_FEATURE_GEN_KEYBLOB_OTFAD
+#if BL_FEATURE_GEN_KEYBLOB_IEE
         case KEY_BLOB_KEYSEL_IEE:
             status = EDGELOCK_GenerateIEEKeyblob(SxMU, pKeyAddr, keySize, keySel, pKeyBlobAddr, pKeyBlobSize);
             break;
+#endif // BL_FEATURE_GEN_KEYBLOB_IEE
         case KEY_BLOB_KEYSEL_DEK:
             status = EDGELOCK_GenerateDekKeyblob(SxMU, pKeyAddr, keySize, keySel, pKeyBlobAddr, pKeyBlobSize);
             break;

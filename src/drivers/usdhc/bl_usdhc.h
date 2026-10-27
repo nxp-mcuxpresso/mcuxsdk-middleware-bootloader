@@ -726,6 +726,7 @@ extern "C"
      */
     void USDHC_Deinit(USDHC_Type *base);
 
+    void USDHC_EnableClock(USDHC_Type *base);
     /*!
      * @brief Resets the USDHC.
      *

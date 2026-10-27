@@ -188,7 +188,7 @@ const command_handler_entry_t g_commandHandlerTable[] = {
     { 0 },
 #endif // #if (((!BL_FEATURE_HAS_NO_INTERNAL_FLASH) || BL_FEATURE_OCOTP_MODULE) && (!BL_DEVICE_IS_LPC_SERIES))||
        // ((BL_DEVICE_IS_LPC_SERIES) && defined(OTP_API))
-#if BL_FEATURE_QSPI_MODULE || BL_FEATURE_FLEXSPI_NOR_MODULE || BL_FEATURE_SEMC_NOR_MODULE || \
+#if BL_FEATURE_QSPI_MODULE || BL_FEATURE_FLEXSPI_NOR_MODULE || BL_FEATURE_XSPI_NOR_MODULE || BL_FEATURE_SEMC_NOR_MODULE || \
     BL_FEATURE_EXPAND_MEMORY || BL_FEATURE_SPI_NOR_EEPROM_MODULE || BL_FEATURE_SPIFI_NOR_MODULE
     { handle_configure_memory, NULL }, // kCommandTag_ConfigureMemory = 0x11
 #else
@@ -561,6 +561,11 @@ void handle_flash_erase_all(uint8_t *packet, uint32_t packetLength)
             status = flexspi_nor_mem_erase_all();
             break;
 #endif // #if BL_FEATURE_FLEXSPI_NOR_MODULE
+#if BL_FEATURE_XSPI_NOR_MODULE
+        case kMemoryxSpiNor:
+            status = xspi_nor_mem_erase_all();
+            break;
+#endif // #if BL_FEATURE_XSPI_NOR_MODULE
 #if BL_FEATURE_QSPI_MODULE
         case kMemoryQuadSpi0:
             status = qspi_mem_erase_all();
@@ -684,7 +689,7 @@ void handle_set_property(uint8_t *packet, uint32_t packetLength)
     send_generic_response(status, command->commandPacket.commandTag);
 }
 
-#if BL_FEATURE_QSPI_MODULE || BL_FEATURE_FLEXSPI_NOR_MODULE || BL_FEATURE_SEMC_NOR_MODULE || \
+#if BL_FEATURE_QSPI_MODULE || BL_FEATURE_FLEXSPI_NOR_MODULE || BL_FEATURE_XSPI_NOR_MODULE || BL_FEATURE_SEMC_NOR_MODULE || \
     BL_FEATURE_EXPAND_MEMORY || BL_FEATURE_SPI_NOR_EEPROM_MODULE || BL_FEATURE_SPIFI_NOR_MODULE
 //! @brief Configure memory command handler.
 void handle_configure_memory(uint8_t *packet, uint32_t packetLength)

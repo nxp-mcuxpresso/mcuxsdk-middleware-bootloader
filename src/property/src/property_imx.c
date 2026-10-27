@@ -19,7 +19,9 @@
 #if BL_FEATURE_OCOTP_MODULE_FUSE_LOCKED
 #include "bl_ocotp.h"
 #endif // BL_FEATURE_OCOTP_MODULE_FUSE_LOCKED
-
+#if defined(MIMXRT2663)
+#include "fusemap.h"
+#endif
 ////////////////////////////////////////////////////////////////////////////////
 // Declarations
 ////////////////////////////////////////////////////////////////////////////////
@@ -211,6 +213,11 @@ status_t bootloader_property_init(void)
     propertyStore->UniqueDeviceId.uid[1] = OCOTP_FSB->OTP_SHADOW_PARTA[49];
     propertyStore->UniqueDeviceId.uid[2] = OCOTP_FSB->OTP_SHADOW_PARTA[50];
     propertyStore->UniqueDeviceId.uid[3] = OCOTP_FSB->OTP_SHADOW_PARTA[51];
+#elif (defined(MIMXRT2663))
+    propertyStore->UniqueDeviceId.uid[0] = FUSE_UNIQ_ID0_VALUE;
+    propertyStore->UniqueDeviceId.uid[1] = FUSE_UNIQ_ID1_VALUE;
+    propertyStore->UniqueDeviceId.uid[2] = FUSE_UNIQ_ID2_VALUE;
+    propertyStore->UniqueDeviceId.uid[3] = FUSE_UNIQ_ID3_VALUE;
 #else
     propertyStore->UniqueDeviceId.uid[0] = OCOTP->CFG0;
     propertyStore->UniqueDeviceId.uid[1] = OCOTP->CFG1;

@@ -248,6 +248,7 @@ status_t check_update_keyblob_info(void *config)
             }
 
 #if BL_FEATURE_FLASH_CHECK_CUMULATIVE_WRITE
+#ifndef MIMXRT2663_SERIES
             if (!is_erased_memory(keyblob_addr / block_size,
                                   keyblob_size / block_size + (keyblob_size % block_size ? 1 : 0),
                                   g_sdContext.sd.scr.flags & kSD_ScrDataStatusAfterErase ? kSDCardErasedPattern1 :
@@ -256,6 +257,7 @@ status_t check_update_keyblob_info(void *config)
                 status = kStatusMemoryCumulativeWrite;
                 break;
             }
+#endif
 #endif
             status = sd_mem_write(keyblob_addr, keyblob_size, keyblob_buffer);
             if (status != kStatus_Success)
@@ -569,10 +571,12 @@ status_t sd_mem_write(uint32_t address, uint32_t length, const uint8_t *buffer)
             }
 
             // Start a new block write. The address must block size aligned.
+#ifndef MIMXRT2663_SERIES
             if (bufferOffset != 0)
             {
                 return kStatusMemoryAlignmentError;
             }
+#endif
             g_sdContext.writeBufferOffset = bufferOffset;
             g_sdContext.writeBufferBlockAddr = blockAddr;
             g_sdContext.isWriteBufferValid = true;
@@ -786,12 +790,14 @@ static status_t sd_mem_flush_buffer(void)
     g_sdContext.isWriteBufferValid = false;
 
 #if BL_FEATURE_FLASH_CHECK_CUMULATIVE_WRITE
+#ifndef MIMXRT2663_SERIES
     if (!is_erased_memory(
             g_sdContext.writeBufferBlockAddr, kSDBufferBlockCount,
             (card->scr.flags & kSD_ScrDataStatusAfterErase) ? kSDCardErasedPattern1 : kSDCardErasedPattern0))
     {
         return kStatusMemoryCumulativeWrite;
     }
+#endif
 #endif // #if BL_FEATURE_FLASH_CHECK_CUMULATIVE_WRITE
 
     // Flush the data in the write buffer to SD

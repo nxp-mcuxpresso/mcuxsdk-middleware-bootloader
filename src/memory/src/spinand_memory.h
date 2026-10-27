@@ -7,7 +7,11 @@
 #if !defined(__SPINAND_MEMORY_H__)
 #define __SPINAND_MEMORY_H__
 
+#ifdef MIMXRT2663_SERIES
+#include "xspi_nand_flash.h"
+#else
 #include "flexspi_nand_flash.h"
+#endif
 #include "memory.h"
 
 #if BL_FEATURE_SPINAND_MODULE
@@ -64,6 +68,8 @@ typedef struct _spinand_fcb
     uint32_t reserved1[32];                                    //!< [0x080-0x0ff];
 #if BL_FEATURE_SPINAND_MODULE_PERIPHERAL_FLEXSPI
     flexspi_nand_config_t config; //!< [0x100-0x2ff];
+#elif BL_FEATURE_SPINAND_MODULE_PERIPHERAL_XSPI
+    xspi_nand_config_t config; //!< [0x100-0x367];
 #else
 #error "Unknown SPI NAND peripheral configuration."
 #endif                      // BL_FEATURE_SPINAND_MODULE_PERIPHERAL_FLEXSPI

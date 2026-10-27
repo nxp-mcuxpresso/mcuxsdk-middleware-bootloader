@@ -62,7 +62,8 @@ enum _serial_nor_eeprom_command
     kSerialNorEepromCmd_ErasePageA32 = kSerialNorEepromCmd_Invalid, /*!< 4PE */
     kSerialNorEepromCmd_EraseSector4KBA32 = 0x21U,                  /*!< 4SE4KB */
     kSerialNorEepromCmd_EraseSectorA32 = 0xdcU,                     /*!< 4SE */
-    kSerialNorEepromCmd_EraseChip = 0xc7U                           /*!< CE */
+    kSerialNorEepromCmd_EraseChip = 0xc7U,                           /*!< CE */
+    SerialNorEepromCmd_ReadFlashId = 0x9FU
 };
 
 //! @brief Serial NOR/EEPROM status register bits.
@@ -118,7 +119,8 @@ typedef enum _serial_nor_eeprom_command_tag
     kSerialNorEepromCmdTag_WriteEnable,
     kSerialNorEepromCmdTag_ErasePage,
     kSerialNorEepromCmdTag_EraseSector,
-    kSerialNorEepromCmdTag_EraseChip
+    kSerialNorEepromCmdTag_EraseChip,
+    kSerialNorEepromCmdTag_ReadFlashId
 } serial_nor_eeprom_command_tag_t;
 
 //! @brief Serial NOR/EEPROM command set structure
@@ -133,7 +135,8 @@ typedef struct __serial_nor_eeprom_command_set
     uint8_t erasePageCommand;
     uint8_t eraseSectorCommand;
     uint8_t eraseChipCommand;
-    uint8_t reserved[3];
+    uint8_t readFlashIdCommand;
+    uint8_t reserved[2];
 } serial_nor_eeprom_command_set;
 
 //! @brief Serial NOR/EEPROM Config block structure
@@ -156,6 +159,13 @@ typedef struct __serial_nor_eeprom_context
     data_transfer_func_t data_transfer_callback; //!< Data transfer function for NOR/EEPROM
 } serial_nor_eeprom_context_t;
 
+//!@brief Flash ID definition
+typedef struct _flash_id
+{
+    uint8_t mid;    //!< Manufacturer Identifier
+    uint8_t did[2]; //!< Device Identifier
+    uint8_t reserved[17];
+} flash_id_t;
 ////////////////////////////////////////////////////////////////////////////////
 // API
 ////////////////////////////////////////////////////////////////////////////////
@@ -179,6 +189,9 @@ extern "C"
 
     //!@brief Write the data to the connected serial NOR/EEPROM
     status_t serial_nor_eeprom_write(uint32_t address, uint8_t *buffer, uint32_t lengthInBytes);
+
+    //!@brief read id from the connected serial NOR/EEPROM
+    status_t spi_mem_read_id(uint32_t instance, flash_id_t *flashId);
 
 #if defined(__cplusplus)
 }

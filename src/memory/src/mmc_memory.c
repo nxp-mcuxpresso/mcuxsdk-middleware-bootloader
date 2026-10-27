@@ -277,6 +277,7 @@ status_t check_update_keyblob_info(void *config)
             }
 
 #if BL_FEATURE_FLASH_CHECK_CUMULATIVE_WRITE
+#ifndef MIMXRT2663_SERIES
             if (!is_erased_memory(keyblob_addr / block_size,
                                   keyblob_size / block_size + (keyblob_size % block_size ? 1 : 0),
                                   (g_mmcContext.mmc.extendedCsd.eraseMemoryContent == 0x1) ? kMMCCardErasedPattern1 :
@@ -285,6 +286,7 @@ status_t check_update_keyblob_info(void *config)
                 status = kStatusMemoryCumulativeWrite;
                 break;
             }
+#endif
 #endif
             status = mmc_mem_write(keyblob_addr, keyblob_size, keyblob_buffer);
             if (status != kStatus_Success)
@@ -624,10 +626,12 @@ status_t mmc_mem_write(uint32_t address, uint32_t length, const uint8_t *buffer)
                 }
             }
             // Start a new block write. The address must block size aligned.
+#ifndef MIMXRT2663_SERIES
             if (bufferOffset != 0)
             {
                 return kStatusMemoryAlignmentError;
             }
+#endif
             g_mmcContext.writeBufferOffset = bufferOffset;
             g_mmcContext.writeBufferBlockAddr = blockAddr;
             g_mmcContext.isWriteBufferValid = true;
@@ -762,7 +766,14 @@ status_t mmc_mem_erase_all(void)
         return status;
     }
 
+#ifndef MIMXRT2663_SERIES
     status = MMC_EraseGroups(card, kMMCStartAddress, blockCount / card->eraseGroupBlocks);
+#else
+    uint32_t endGroupAddr = (uint32_t)(((uint64_t)blockCount * FSL_SDMMC_DEFAULT_BLOCK_SIZE - 1) / card->blockSize /
+                                       card->eraseGroupBlocks);
+
+    status = MMC_EraseGroups(card, kMMCStartAddress, endGroupAddr);
+#endif
     if (status != kStatus_Success)
     {
         return status;
@@ -856,12 +867,14 @@ static status_t mmc_mem_flush_buffer(void)
     g_mmcContext.isWriteBufferValid = false;
 
 #if BL_FEATURE_FLASH_CHECK_CUMULATIVE_WRITE
+#ifndef MIMXRT2663_SERIES
     if (!is_erased_memory(
             g_mmcContext.writeBufferBlockAddr, kMMCBufferBlockCount,
             (card->extendedCsd.eraseMemoryContent == 0x1) ? kMMCCardErasedPattern1 : kMMCCardErasedPattern0))
     {
         return kStatusMemoryCumulativeWrite;
     }
+#endif
 #endif // #if BL_FEATURE_FLASH_CHECK_CUMULATIVE_WRITE
 
     // Flush the data in the write buffer to MMC

@@ -12,6 +12,10 @@
  */
 #include <stdarg.h>
 
+#ifdef MIMXRT2663
+#include "fsl_clock_boot.h"
+#endif
+
 #include "bootloader_common.h"
 #include "microseconds.h"
 
@@ -43,8 +47,12 @@ void microseconds_init(void)
     // PIT clock gate control ON
 #if defined(SIM)
 //    SIM->SCGC6 |= SIM_SCGC6_PIT_MASK;
-#elif defined(CCM)
+#elif defined(CCM) || defined(MAIN__CCM)
+#ifdef MIMXRT2663
+    CLOCK_EnableClock_boot(kCLOCK_Lpit);
+#else
     CLOCK_EnableClock(kCLOCK_Lpit);
+#endif
 #if defined(LPIT_PERIPH_CLOCKS)
     CLOCK_EnableClock(kCLOCK_LpitPeriph);
 #endif // #if defined(LPIT_PERIPH_CLOCKS)
@@ -165,7 +173,7 @@ bool microseconds_timeout(void)
     return (currentTicks < s_timeoutTicks) ? false : true;
 }
 
-#if !defined(CCM)
+#if !defined(CCM) && !defined(MAIN__CCM)
 //! @brief Gets the clock value used for microseconds driver
 uint32_t microseconds_get_clock(void)
 {

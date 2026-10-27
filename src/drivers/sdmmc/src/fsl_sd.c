@@ -1824,6 +1824,11 @@ status_t SD_BL_CardInit(sd_card_t *card)
         return kStatus_SDMMC_HostNotReady;
     }
 
+#ifdef MIMXRT2663_SERIES
+    // Init the Power Enable pin. PIO3_30 = 1, power on SD
+    SDMMCHOST_INIT_SD_RESET(card->host.base);
+#endif
+
     /* init the pin mux here. */
     SDMMCHOST_CONFIG_SD_MUX(card->host.base, card->userConfig.busWidth);
 
@@ -2056,6 +2061,9 @@ void SD_HostDeinit(sd_card_t *card)
 
 void SD_HostReset(SDMMCHOST_CONFIG *host)
 {
+#ifdef MIMXRT2663_SERIES
+    SDMMCHOST_ENABLE_CLOCK(host->base);
+#endif
     SDMMCHOST_Reset(host->base);
 }
 

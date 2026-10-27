@@ -91,6 +91,77 @@ status_t serial_nor_eeprom_init(serial_nor_eeprom_config_t *config, data_transfe
     return kStatus_Success;
 }
 
+status_t spi_mem_read_id(uint32_t instance, flash_id_t *flashId)
+{
+    status_t status = kStatus_Fail;
+
+    do
+    {
+        if (flashId == NULL)
+        {
+            status = kStatus_InvalidArgument;
+            break;
+        }
+        
+        uint8_t dataBuffer[sizeof(flash_id_t)] = {0};
+        status = serial_nor_eeprom_common_sequence(SerialNorEepromCmd_ReadFlashId, 0, dataBuffer, sizeof(flash_id_t));
+
+        if (status != kStatus_Success)
+        {
+            break;
+        }
+
+        memcpy(&flashId->mid, dataBuffer, sizeof(flash_id_t));
+
+        // According to JEP106AV, the valid ID starts from 0x01 to 0xFE, in which bit7 is the odd checksum bit,
+        // and 0x7F is Continuation code
+        uint32_t tempMid = flashId->mid;
+        // Invalid manufacturer id
+        if ((tempMid == 0u) || (tempMid == 0xFFu))
+        {
+            status = kStatus_Fail;
+            break;
+        }
+
+        uint8_t *id_buf = (uint8_t *)dataBuffer;
+        for (uint32_t i = 0u; i < sizeof(flash_id_t); i++)
+        {
+            if (*id_buf == 0x7Fu)
+            {
+                ++id_buf;
+                continue;
+            }
+            break;
+        }
+
+        tempMid = *id_buf;
+        uint32_t oddBitCount = 0;
+        for (uint32_t i = 0; i < 8; i++)
+        {
+            if (tempMid & 1U)
+            {
+                ++oddBitCount;
+            }
+            tempMid >>= 1;
+        }
+        // Parity: Odd
+        if (!(oddBitCount & 1U))
+        {
+            status = kStatus_Fail;
+            break;
+        }
+
+        flashId->mid = id_buf[0];
+        flashId->did[0] = id_buf[1];
+        flashId->did[1] = id_buf[2];
+
+        status = kStatus_Success;
+
+    } while (0);
+
+    return status;
+}
+
 /******************************************************************************
  *
  * serial_nor_eeprom_read - Read from Serial NOR/EEPROM
@@ -417,6 +488,7 @@ static status_t serial_nor_eeprom_common_sequence(uint8_t command,
         {
             case kSerialNorEepromCmdTag_ReadMemory:
             case kSerialNorEepromCmdTag_ReadStatus:
+			case kSerialNorEepromCmdTag_ReadFlashId:
             {
                 option = kBusTransferOption_DataIn;
                 break;
@@ -555,6 +627,10 @@ static serial_nor_eeprom_command_tag_t serial_nor_eeprom_find_command_tag(uint8_
     if (command == commandSet->eraseChipCommand)
     {
         return kSerialNorEepromCmdTag_EraseChip;
+    }
+	if (command == commandSet->readFlashIdCommand)
+    {
+        return kSerialNorEepromCmdTag_ReadFlashId;
     }
 
     return kSerialNorEepromCmdTag_Invalid;

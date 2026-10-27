@@ -16,6 +16,10 @@
 #include "fsl_common.h"
 #include "target_config.h"
 
+#ifdef MIMXRT2663
+#include "usb_device_config.h"
+#endif
+
 ////////////////////////////////////////////////////////////////////////////////
 // Definitions
 ////////////////////////////////////////////////////////////////////////////////
@@ -120,6 +124,8 @@ enum _bl_status_groups
     kStatusGroup_SerialNorEeprom = 107, //!< Serial NOR/EEPROM status group number
     kStatusGroup_FlexSPINAND = 200,     //!< FlexSPINAND status group number.
     kStatusGroup_FLEXSPINOR = 201,      //!< FlexSPINOR status group number.
+    kStatusGroup_xSPINAND = 200,        //!< FlexSPI/XSPI NAND status group number.
+    kStatusGroup_xSPINOR = 201,         //!< FlexSPI/XSPI NOR status group number.
     kStatusGroup_OCOTP = 202,           //!< OCOTP status group number.
     kStatusGroup_SemcNOR = 211,         //!< SEMC NOR status group number.
     kStatusGroup_SemcNAND = 212,        //!< SEMC NAND status group number.

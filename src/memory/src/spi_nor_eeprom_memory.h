@@ -48,7 +48,10 @@ typedef enum _spi_nor_eeprom_property
 typedef enum __spi_module_clock_freq
 {
     kSpiModuleClk_60MHz = 60000000u,
-    kSpiModuleClk_40MHz = 40000000u
+    kSpiModuleClk_40MHz = 40000000u,
+    kSpiModuleClk_72MHz = 72000000u,
+    kSpiModuleClk_64MHz = 64000000u,
+    kSpiModuleClk_12MHz = 12000000u
 } spi_module_clock_freq_t;
 
 //! @brief SPI module instance
@@ -86,7 +89,11 @@ enum _spi_nor_eeprom_module_clock_freq
     kSpiNorEepromModuleClk_20MHz = 0u,
     kSpiNorEepromModuleClk_10MHz = 1u,
     kSpiNorEepromModuleClk_5MHz = 2u,
-    kSpiNorEepromModuleClk_2MHz = 3u
+    kSpiNorEepromModuleClk_2MHz = 3u,
+    kSpiNorEepromModuleClk_1MHz = 0u,
+    kSpiNorEepromModuleClk_800KHz = 1u,
+    kSpiNorEepromModuleClk_500KHz = 2u,
+    kSpiNorEepromModuleClk_200KHz = 3u
 };
 
 //! @brief Spi NOR/EEPROM module clock freq value
@@ -95,7 +102,11 @@ enum _spi_nor_eeprom_module_clock_freq_value
     kSpiNorEepromModuleClkValue_20MHz = 20000000u,
     kSpiNorEepromModuleClkValue_10MHz = 10000000u,
     kSpiNorEepromModuleClkValue_5MHz = 5000000u,
-    kSpiNorEepromModuleClkValue_2MHz = 2000000u
+    kSpiNorEepromModuleClkValue_2MHz = 2000000u,
+    kSpiNorEepromModuleClkValue_1MHz = 1000000u,
+    kSpiNorEepromModuleClkValue_800KHz = 800000u,
+    kSpiNorEepromModuleClkValue_500KHz = 500000u,
+    kSpiNorEepromModuleClkValue_200KHz = 200000u
 };
 
 //! @brief Spi NOR/EEPROM module page size
@@ -244,6 +255,11 @@ typedef struct _spi_nor_eeprom_page_program_info
     uint8_t buffer[kSpiNorEeprom_MaxPageSize]; //!< A buffer which is used to buffer a full page of data
 } spi_nor_eeprom_page_program_info_t;
 
+typedef enum
+{
+    kSpiClockMode_Spi,
+    kSpiClockMode_Default
+} spi_clock_mode_t;
 ////////////////////////////////////////////////////////////////////////////////
 // API
 ////////////////////////////////////////////////////////////////////////////////
@@ -260,7 +276,11 @@ extern "C"
     extern void spi_clock_gate_enable(uint32_t instance);
 
     //! @brief Configure Clock for SPI
+#ifndef MIMXRT2663
     extern void spi_clock_config(uint32_t instance, spi_module_clock_freq_t freq);
+#else
+    extern void spi_clock_config(uint32_t instance, spi_clock_mode_t sampleClkMode);
+#endif
 
     //! @brief Control SPI pcs pin
     extern void spi_pcs_pin_control(uint32_t instance, uint8_t pcsx, bool isSelected);

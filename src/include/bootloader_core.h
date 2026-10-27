@@ -65,7 +65,7 @@ __STATIC_INLINE void NVIC_ClearAllPendingIRQs(void)
     NVIC->ICPR[7] = 0xFFFFFFFF;
 }
 
-#elif(__CORTEX_M == 33u)
+#elif ((__CORTEX_M == 33u) || (__CORTEX_M == 85u))
 
 __STATIC_INLINE void NVIC_ClearEnabledIRQs(void)
 {

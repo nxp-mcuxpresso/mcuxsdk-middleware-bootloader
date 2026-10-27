@@ -676,6 +676,7 @@ static status_t MMC_SendOperationCondition(mmc_card_t *card, uint32_t arg)
     return error;
 }
 
+#ifndef MIMXRT2663
 static status_t MMC_BL_SendOperationCondition(mmc_card_t *card, uint32_t arg)
 {
     assert(card);
@@ -727,6 +728,55 @@ static status_t MMC_BL_SendOperationCondition(mmc_card_t *card, uint32_t arg)
 
     return error;
 }
+#else
+static status_t MMC_BL_SendOperationCondition(mmc_card_t *card, uint32_t arg)
+{
+    assert(card);
+    assert(card->host.transfer);
+
+    SDMMCHOST_COMMAND command = { 0 };
+    SDMMCHOST_TRANSFER content = { 0 };
+    status_t error;
+    uint32_t i = FSL_SDMMC_MAX_VOLTAGE_RETRIES;
+
+    /* Send CMD1 with the intended voltage range in the argument(either 0x00FF8000 or 0x00000080) */
+    command.index = kMMC_SendOperationCondition;
+    command.argument = arg;
+    command.responseType = kCARD_ResponseTypeR3;
+
+    content.command = &command;
+    content.data = NULL;
+
+    uint64_t timeoutTicks = microseconds_get_ticks() + microseconds_convert_to_ticks(SDMMC_WAIT_BUSY_TIMEOUT_US);
+
+    do
+    {
+        error = card->host.transfer(card->host.base, &content);
+
+        if (error == kStatus_Success)
+        {
+            if ((arg == 0U) && (command.response[0U] != 0U))
+            {
+                error = kStatus_Success;
+                card->ocr = command.response[0U];
+            }
+            /* Repeat CMD1 until the busy bit is cleared. */
+            else if (!(command.response[0U] & MMC_OCR_BUSY_MASK))
+            {
+                error = kStatus_Timeout;
+            }
+            else
+            {
+                error = kStatus_Success;
+                card->ocr = command.response[0U];
+            }
+        }
+
+    } while ((i--) && (error != kStatus_Success) && (microseconds_get_ticks() < timeoutTicks));
+
+    return error;
+}
+#endif
 
 static status_t MMC_SetRelativeAddress(mmc_card_t *card)
 {
@@ -2438,7 +2488,9 @@ status_t MMC_BL_CardInit(mmc_card_t *card)
      */
     card->busClock_Hz = SDMMCHOST_SET_CARD_CLOCK(card->host.base, card->host.sourceClock_Hz, SDMMC_CLOCK_300KHZ);
     /* send card active */
+#ifndef MIMXRT2663_SERIES
     SDMMCHOST_SEND_CARD_ACTIVE(card->host.base, 10000U);
+#endif
     /* get host capability first */
     GET_SDMMCHOST_CAPABILITY(card->host.base, &(card->host.capability));
 
@@ -2454,13 +2506,13 @@ status_t MMC_BL_CardInit(mmc_card_t *card)
     {
         return kStatus_SDMMC_HandShakeOperationConditionFailed;
     }
-
+#ifndef MIMXRT2663_SERIES
     /* Check the access mode. */
     if (card->ocr & MMC_OCR_ACCESS_MODE_MASK)
     {
         card->flags |= kMMC_SupportHighCapacityFlag;
     }
-
+#endif
     /* switch the host voltage which the card can support */
     // According to spec, do not switch the voltage after MMC power-up.
     // if (kStatus_Success != MMC_SwitchVoltage(card, &opcode))
@@ -2488,7 +2540,13 @@ status_t MMC_BL_CardInit(mmc_card_t *card)
     {
         return kStatus_SDMMC_HandShakeOperationConditionFailed;
     }
-
+#ifdef MIMXRT2663_SERIES
+    // Check access mode here since the card is fully powered-up
+    if (card->ocr & MMC_OCR_ACCESS_MODE_MASK)
+    {
+        card->flags |= kMMC_SupportHighCapacityFlag;
+    }
+#endif
     /* Get card CID */
     if (kStatus_Success != MMC_AllSendCid(card))
     {
@@ -2588,6 +2646,9 @@ void MMC_HostDeinit(mmc_card_t *card)
 
 void MMC_HostReset(SDMMCHOST_CONFIG *host)
 {
+#ifdef MIMXRT2663_SERIES
+    SDMMCHOST_ENABLE_CLOCK(host->base);
+#endif
     SDMMCHOST_Reset(host->base);
 }
 

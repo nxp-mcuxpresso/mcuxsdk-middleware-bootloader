@@ -555,12 +555,19 @@ static void lpspi_master_init(uint32_t instance, uint32_t moduleClk_Hz, uint32_t
     masterConfig.lastSckToPcsDelayInNanoSec = 1000000000 / masterConfig.baudRate;
     masterConfig.betweenTransferDelayInNanoSec = 1000000000 / masterConfig.baudRate;
 
+#ifndef MIMXRT2663
     masterConfig.whichPcs = kLPSPI_Pcs2; /* To do */
     masterConfig.pcsActiveHighOrLow = kLPSPI_PcsActiveLow;
 
     masterConfig.pinCfg = kLPSPI_SdiInSdoOut;
     masterConfig.dataOutConfig = kLpspiDataOutRetained;
+#else
+    masterConfig.whichPcs = kLPSPI_Pcs0; /* To do */
+    masterConfig.pcsActiveHighOrLow = kLPSPI_PcsActiveLow;
 
+    masterConfig.pinCfg = kLPSPI_SdiInSdoOut;
+    masterConfig.dataOutConfig = kLpspiDataOutTristate;
+#endif
     LPSPI_MasterInit((LPSPI_Type *)lpspiBaseAddr[instance], &masterConfig, moduleClk_Hz);
 }
 
@@ -735,6 +742,7 @@ static void spi_nor_eeprom_get_config(spi_nor_eeprom_config_t *config, spi_nor_e
             break;
     }
 
+#ifndef MIMXRT2663
     if (option->option0.B.option_size == 0)
     {
         config->spiConfig.spiSpeed_Hz = kSpiNorEepromModuleClkValue_20MHz;
@@ -758,8 +766,34 @@ static void spi_nor_eeprom_get_config(spi_nor_eeprom_config_t *config, spi_nor_e
                 break;
         }
     }
+#else
+    if (option->option0.B.option_size == 0)
+    {
+        config->spiConfig.spiSpeed_Hz = kSpiNorEepromModuleClkValue_1MHz;
+    }
+    else
+    {
+        switch (option->option1.B.spi_speed)
+        {
+            case kSpiNorEepromModuleClk_1MHz:
+                config->spiConfig.spiSpeed_Hz = kSpiNorEepromModuleClkValue_1MHz;
+                break;
+            case kSpiNorEepromModuleClk_800KHz:
+                config->spiConfig.spiSpeed_Hz = kSpiNorEepromModuleClkValue_800KHz;
+                break;
+            case kSpiNorEepromModuleClk_500KHz:
+                config->spiConfig.spiSpeed_Hz = kSpiNorEepromModuleClkValue_500KHz;
+                break;
+            case kSpiNorEepromModuleClk_200KHz:
+            default:
+                config->spiConfig.spiSpeed_Hz = kSpiNorEepromModuleClkValue_200KHz;
+                break;
+        }
+    }
+#endif
 }
 
+#ifndef MIMXRT2663
 static status_t bl_spi_nor_eeprom_init(void)
 {
     status_t status;
@@ -787,6 +821,52 @@ static status_t bl_spi_nor_eeprom_init(void)
 
     return status;
 }
+#else
+static status_t bl_spi_nor_eeprom_init(void)
+{
+    status_t status;
+
+    uint8_t spiIndex = s_spiNorEepromContext.config.spiConfig.spiIndex;
+    uint32_t spiSpeed_Hz = s_spiNorEepromContext.config.spiConfig.spiSpeed_Hz;
+
+    /* Config SPI pin*/
+    spi_iomux_config(&s_spiNorEepromContext.config.spiConfig);
+
+    /* Enable SPI Clock Gate */
+    spi_clock_gate_enable(spiIndex);
+
+    /* Note: Make sure that SPI module clk freq is an even number of NOR/EEPROM clk (SPI baudrate),
+     *  so the duty cycle of SPI SCK can be 50% */
+    /* Configure SPI with a desired frequency */
+    spi_clock_config(spiIndex, kSpiClockMode_Spi);
+
+    /* Note: SPI baudrate (NOR/EEPROM speed) = SPI module clk / (n+2) */
+    /* Config selected SPI module as master mode for data transfer*/
+#if RTL_LPSPI_REC_TEST
+    lpspi_master_init(spiIndex, kSpiModuleClk_64MHz, spiSpeed_Hz);
+#else
+    lpspi_master_init(spiIndex, kSpiModuleClk_12MHz, spiSpeed_Hz);
+#endif
+
+    /* Initialize NOR/EEPROM connected via SPI*/
+    status = serial_nor_eeprom_init(&s_spiNorEepromContext.config.memoryConfig, s_spiNorEepromContext.callback);
+    if (status != kStatus_Success)
+    {
+        return status;
+    }
+    
+    flash_id_t flashId;
+    debug_printf("%s: reading flash ID", __func__);
+    status = spi_mem_read_id(spiIndex, &flashId);
+    debug_printf("%s: flash mid=%x, did[0]=%x, did[1]=%x", __func__, (uint32_t)flashId.mid, (uint32_t)flashId.did[0], (uint32_t)flashId.did[1]);
+    if (status != kStatus_Success)
+    {
+        debug_printf("%s: spi_mem_read_id fail status = %x", __func__, status);
+    }
+ 
+    return status;
+}
+#endif
 #endif // #if BL_FEATURE_SPI_NOR_EEPROM_MODULE
 ////////////////////////////////////////////////////////////////////////////////
 // EOF

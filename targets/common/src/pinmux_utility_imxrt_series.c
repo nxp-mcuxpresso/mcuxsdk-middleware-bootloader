@@ -12,6 +12,10 @@
 #include "peripherals_pinmux.h"
 #include "pin_mux.h"
 
+#ifdef MIMXRT2663
+#include "fsl_gpio_boot.h"
+#endif
+
 #if FSL_FEATURE_SOC_GPIO_COUNT
 #include "fsl_gpio.h"
 #elif FSL_FEATURE_SOC_IGPIO_COUNT
@@ -28,13 +32,14 @@
 #if BL_ENABLE_PINMUX_UART1
 #define BL_ENABLED_MAX_UART_INSTANCE (1)
 #endif
-
+#if BL_ENABLE_PINMUX_UART0
+#define BL_ENABLED_MAX_UART_INSTANCE (0)
+#endif
 //! UART autobaud port irq configurations
 #define GPIO_IRQC_INTERRUPT_ENABLED_PRIORITY 1
 #define GPIO_IRQC_INTERRUPT_RESTORED_PRIORITY 0
 
 #endif
-
 /*******************************************************************************
  * Variables
  ******************************************************************************/
@@ -80,6 +85,24 @@ void uart_pinmux_config(uint32_t instance, pinmux_type_t pinmux)
             }
             break;
 #endif // #if BL_ENABLE_PINMUX_UART1
+#if BL_ENABLE_PINMUX_UART0
+        case 0:
+            switch (pinmux)
+            {
+                case kPinmuxType_Default:
+                    UART0_RestoreDefault();
+                    break;
+                case kPinmuxType_PollForActivity:
+                    UART0_PollForActivity();
+                    break;
+                case kPinmuxType_Peripheral:
+                    UART0_InitPins();
+                    break;
+                default:
+                    break;
+            }
+            break;
+#endif // #if BL_ENABLE_PINMUX_UART0
         default:
             break;
     }
@@ -105,6 +128,22 @@ void spi_pinmux_config(uint32_t instance, pinmux_type_t pinmux)
             }
             break;
 #endif // #if BL_ENABLE_PINMUX_SPI1
+#if BL_ENABLE_PINMUX_SPI0
+        case 1:
+            switch (pinmux)
+            {
+                case kPinmuxType_Default:
+                    SPI1_RestoreDefault();
+                    break;
+                case kPinmuxType_Peripheral:
+                case kPinmuxType_PollForActivity:
+                    SPI1_InitPins();
+                    break;
+                default:
+                    break;
+            }
+            break;
+#endif // #if BL_ENABLE_PINMUX_SPI0
         default:
             break;
     }
@@ -124,6 +163,19 @@ void UART1_RX_GPIO_IRQHandler(void)
 }
 #endif // #if BL_ENABLE_PINMUX_UART1
 
+#if BL_ENABLE_PINMUX_UART0 && BL_CONFIG_LPUART
+void UART0_RX_GPIO_IRQHandler(void)
+{
+    uint32_t interrupt_flag = (1U << UART0_RX_GPIO_PIN_NUM);
+    // Check if the pin for UART0 is what triggered the RX PORT interrupt
+    if (GPIO_GetPinsInterrupt(UART0_RX_GPIO_BASE, UART0_RX_GPIO_PIN_NUM) && s_pin_irq_func[0])
+    {
+        s_pin_irq_func[0](0);
+        GPIO_ClearPinsInterrupt(UART0_RX_GPIO_BASE, UART0_RX_GPIO_PIN_NUM);
+    }
+}
+#endif // #if BL_ENABLE_PINMUX_UART0
+
 void enable_autobaud_pin_irq(uint32_t instance, pin_irq_callback_t func)
 {
 #if BL_ENABLE_PINMUX_UART1 && BL_CONFIG_LPUART
@@ -136,6 +188,21 @@ void enable_autobaud_pin_irq(uint32_t instance, pin_irq_callback_t func)
     NVIC_SetPriority(UART1_RX_GPIO_IRQn, GPIO_IRQC_INTERRUPT_ENABLED_PRIORITY);
     NVIC_EnableIRQ(UART1_RX_GPIO_IRQn);
 #endif
+#if BL_ENABLE_PINMUX_UART0 && BL_CONFIG_LPUART
+#ifdef MIMXRT2663
+    s_pin_irq_func[0] = func;
+    // Only look for a falling edge for our interrupts
+    GPIO_SetPinInterruptConfig_boot(UART0_RX_GPIO_BASE, UART0_RX_GPIO_PIN_NUM, kRGPIO_IntFallingEdge);
+#else
+    s_pin_irq_func[0] = func;
+    GPIO_SetPinInterruptConfig(UART0_RX_GPIO_BASE, UART0_RX_GPIO_PIN_NUM, kRGPIO_IntFallingEdge);
+#endif
+#if FSL_FEATURE_SOC_IGPIO_COUNT
+    UART0_RX_GPIO_BASE->IMR |= (1U << UART0_RX_GPIO_PIN_NUM);
+#endif
+    NVIC_SetPriority(UART0_RX_GPIO_IRQn, GPIO_IRQC_INTERRUPT_ENABLED_PRIORITY);
+    NVIC_EnableIRQ(UART0_RX_GPIO_IRQn);
+#endif
 }
 
 void disable_autobaud_pin_irq(uint32_t instance)
@@ -146,6 +213,19 @@ void disable_autobaud_pin_irq(uint32_t instance)
     GPIO_SetPinInterruptConfig(UART1_RX_GPIO_BASE, UART1_RX_GPIO_PIN_NUM, kGPIO_NoIntmode);
     s_pin_irq_func[1] = 0;
 #endif // #if BL_ENABLE_PINMUX_UART1
+#if BL_ENABLE_PINMUX_UART0 && BL_CONFIG_LPUART
+#ifdef MIMXRT2663
+    NVIC_DisableIRQ(UART0_RX_GPIO_IRQn);
+    NVIC_SetPriority(UART0_RX_GPIO_IRQn, GPIO_IRQC_INTERRUPT_RESTORED_PRIORITY);
+    GPIO_SetPinInterruptConfig_boot(UART0_RX_GPIO_BASE, UART0_RX_GPIO_PIN_NUM, kRGPIO_NoIntmode);
+    s_pin_irq_func[0] = 0;
+#else
+   NVIC_DisableIRQ(UART0_RX_GPIO_IRQn);
+   NVIC_SetPriority(UART0_RX_GPIO_IRQn, GPIO_IRQC_INTERRUPT_RESTORED_PRIORITY);
+   GPIO_SetPinInterruptConfig(UART0_RX_GPIO_BASE, UART0_RX_GPIO_PIN_NUM, kRGPIO_NoIntmode);
+   s_pin_irq_func[0] = 0;
+#endif
+#endif // #if BL_ENABLE_PINMUX_UART0
 }
 
 ////////////////////////////////////////////////////////////////////////////////

@@ -403,6 +403,24 @@ if(CONFIG_MCUX_PRJSEG_frdmimxrt1150_kboot_options)
     )
 endif()
 
+if(CONFIG_MCUX_PRJSEG_mimxrt2660evk_kboot_options)
+    mcux_add_iar_configuration(
+        AS  ""
+        CC  "-Ohz -DCPU_IS_ARM_CORTEX_M85=1 -DROM_ENABLE_CMSE -DXIP_EXTERNAL_FLASH=1 -DXIP_BOOT_HEADER_ENABLE=0 -DNDEBUG -DOSA_USED -DUSE_RTOS=0 --diag_suppress=Pe550 --cmse"
+        CX  "-DNDEBUG --cmse"
+    )
+    mcux_add_mdk_configuration(
+        AS  "-mcpu=cortex-m85 -DNDEBUG"
+        CC  "-mcpu=cortex-m85 -mfpu=fpv5_sp_d16 -Oz -DROM_ENABLE_CMSE -DCPU_IS_ARM_CORTEX_M85=1 -DXIP_EXTERNAL_FLASH=1 -DXIP_BOOT_HEADER_ENABLE=0 -DNDEBUG -DOSA_USED -DUSE_RTOS=0"
+        CX  "-mcpu=cortex-m85 -mfpu=fpv5_sp_d16 -Oz -DNDEBUG"
+    )
+    mcux_add_armgcc_configuration(
+        AS  "-mcpu=cortex-m85 -mfloat-abi=hard -mfpu=fpv5-sp-d16 -mthumb -D__STARTUP_CLEAR_BSS -DNDEBUG"
+        CC  "-mcpu=cortex-m85 -mfloat-abi=hard -mfpu=fpv5-sp-d16 -mthumb -MMD -MP -Os -DROM_ENABLE_CMSE -DCPU_IS_ARM_CORTEX_M85=1 -DXIP_EXTERNAL_FLASH=1 -DXIP_BOOT_HEADER_ENABLE=1 -DNDEBUG -DOSA_USED -DUSE_RTOS=0"
+        CX  "-mcpu=cortex-m85 -mfloat-abi=hard -mfpu=fpv5-sp-d16 -mthumb -MMD -MP -Os -DNDEBUG"
+    )
+endif()
+
 if(CONFIG_MCUX_PRJSEG_frdmk22f_kboot_options)
     mcux_add_iar_configuration(
         AS  ""
@@ -3978,6 +3996,125 @@ if(CONFIG_MCUX_COMPONENT_middleware.mcu-boot.MIMXRT1186_sources)
     )
 endif()
 
+if(CONFIG_MCUX_COMPONENT_middleware.mcu-boot.MIMXRT2663_startup)
+    mcux_component_version(2.7.0)
+    mcux_add_source(
+        SOURCES targets/MIMXRT2663/src/startup/system_MIMXRT2663.h
+        CORES cm85
+        BASE_PATH ${SdkRootDirPath}/middleware/mcu_bootloader/
+    )
+    mcux_add_source(
+        SOURCES targets/MIMXRT2663/src/startup/system_MIMXRT2663.c
+        CORES cm85
+        BASE_PATH ${SdkRootDirPath}/middleware/mcu_bootloader/
+    )
+    mcux_add_source(
+        SOURCES targets/MIMXRT2663/src/startup/iar/startup_MIMXRT2663.s
+        TOOLCHAINS iar
+        CORES cm85
+        BASE_PATH ${SdkRootDirPath}/middleware/mcu_bootloader/
+    )
+    mcux_add_source(
+        SOURCES targets/MIMXRT2663/src/startup/gcc/startup_MIMXRT2663.S
+        TOOLCHAINS mcux armgcc
+        CORES cm85
+        BASE_PATH ${SdkRootDirPath}/middleware/mcu_bootloader/
+    )
+    mcux_add_source(
+        SOURCES src/startup/crt0_gcc.S
+        TOOLCHAINS mcux armgcc
+        BASE_PATH ${SdkRootDirPath}/middleware/mcu_bootloader/
+    )
+    mcux_add_source(
+        SOURCES targets/MIMXRT2663/src/startup/arm/startup_MIMXRT2663.S
+        TOOLCHAINS mdk
+        CORES cm85
+        BASE_PATH ${SdkRootDirPath}/middleware/mcu_bootloader/
+    )
+    # mcux_add_include(
+        # INCLUDES ../../devices/MIMXRT2663
+        # BASE_PATH ${SdkRootDirPath}/middleware/mcu_bootloader/
+    # )
+endif()
+
+if(CONFIG_MCUX_COMPONENT_middleware.mcu-boot.MIMXRT2663_sources)
+    mcux_component_version(2.7.0)
+    mcux_add_source(
+        SOURCES targets/MIMXRT2663/src/bl_lpuart_irq_config_MIMXRT2663.c
+                targets/MIMXRT2663/src/bl_lpspi_irq_config_MIMXRT2663.c
+                targets/MIMXRT2663/src/bootloader_config.h
+                targets/MIMXRT2663/src/clock_cfg_MIMXRT2663.c
+                targets/MIMXRT2663/src/external_memory_property_map_MIMXRT2663.c
+                #targets/MIMXRT2663/src/flexspi_config_MIMXRT2663.c
+                targets/MIMXRT2663/src/xspi_config_MIMXRT2663.c
+                targets/MIMXRT2663/src/xspi_nor_config_MIMXRT2663.c
+                targets/MIMXRT2663/src/fusemap.h
+                targets/MIMXRT2663/src/hardware_init_MIMXRT2663.c
+                targets/MIMXRT2663/src/lpspi_mem_config_MIMXRT2663.c
+                targets/MIMXRT2663/src/memory_config.h
+                targets/MIMXRT2663/src/memory_map_MIMXRT2663.c
+                targets/MIMXRT2663/src/periph_MIMXRT2663.c
+                targets/MIMXRT2663/src/peripherals_pinmux.h
+                targets/MIMXRT2663/src/sdmmc_config_MIMXRT2663.c
+                # targets/MIMXRT2663/src/sdmmc_convert_MIMXRT2663.c
+                targets/MIMXRT2663/src/sdmmc_init.h
+                # targets/MIMXRT2663/src/semc_nand_config_MIMXRT2663.c
+                targets/MIMXRT2663/src/edgelock_config_MIMXRT2663.c
+                targets/MIMXRT2663/src/target_config.h
+				targets/MIMXRT2663/src/fsl_iomuxc.h
+                targets/common/src/pinmux_utility_imxrt_series.c
+                targets/MIMXRT2663/src/usb_device_config.h
+                targets/MIMXRT2663/src/sram_init_MIMXRT2663.c
+                targets/MIMXRT2663/src/fsl_clock_boot.h
+                targets/MIMXRT2663/src/fsl_clock_boot.c
+				targets/MIMXRT2663/src/fsl_memory.h
+                src/bootloader/src/lpuart_peripheral_interface_RT2660.c
+                src/bootloader/src/lpspi_peripheral_interface_RT2660.c
+                src/bootloader/src/usb_hid_msc_peripheral_interface_RT2660.c
+                src/property/src/property_imx.c
+                src/memory/src/xspi_nor_memory.c
+                src/memory/src/xspi_nor_memory.h
+                targets/MIMXRT2663/src/fsl_edgelock.c
+                targets/MIMXRT2663/src/fsl_edgelock.h
+                src/drivers/nand_ecc/nand_ecc.c
+                src/drivers/nand_ecc/nand_ecc.h
+                src/drivers/xspi_nor/xspi_nor_flash.c
+                src/drivers/xspi_nor/xspi_nor_flash.h
+                src/drivers/xspi/bl_xspi.c
+                src/drivers/xspi/bl_xspi.h
+                targets/MIMXRT2663/src/fsl_gpio_boot.c
+                targets/MIMXRT2663/src/fsl_gpio_boot.h
+                src/drivers/xspi_nand/xspi_nand_flash.c
+                src/drivers/xspi_nand/xspi_nand_flash.h
+                src/security/keyblob/src/keyblob_edgelock.c
+                src/security/keyblob/src/keyblob.c
+                src/security/keyblob/keyblob.h
+                src/bootloader/bl_keyblob.h
+        BASE_PATH ${SdkRootDirPath}/middleware/mcu_bootloader/
+    )
+    mcux_add_include(
+        INCLUDES targets/MIMXRT2663/src
+                 src/security/keyblob
+                 src
+                 src/bootloader
+                 src/include
+                 src/startup
+                 src/memory
+                 src/memory/src
+                 src/property
+                 # src/drivers
+                 src/drivers/xspi_nor
+                 src/drivers/xspi
+                 src/drivers/serial_nor_eeprom
+                 src/drivers/sdmmc/inc
+                 src/drivers/semc
+                 src/drivers/nand_ecc
+                 src/drivers/edgelock/
+                 src/drivers/xspi_nand/
+        BASE_PATH ${SdkRootDirPath}/middleware/mcu_bootloader/
+    )
+endif()
+
 if(CONFIG_MCUX_COMPONENT_middleware.mcu-boot.LPC54018_startup)
     mcux_component_version(2.7.0)
     mcux_add_source(
@@ -5859,6 +5996,29 @@ if(CONFIG_MCUX_PRJSEG_middleware.mcu-boot.MIMXRT1186_ram_flashloader_linker)
         BASE_PATH ${SdkRootDirPath}
         LINKER middleware/mcu_bootloader/targets/common/linker/gcc/MIMXRT1186/MIMXRT1186_ram_flashloader.ld
     )
+endif()
+
+if(CONFIG_MCUX_PRJSEG_middleware.mcu-boot.MIMXRT2663_ram_flashloader_linker)
+    mcux_add_iar_linker_script(
+        TARGETS release
+        BASE_PATH ${SdkRootDirPath}
+        LINKER middleware/mcu_bootloader/targets/common/linker/iar/MIMXRT2663/MIMXRT2663_ram_flashloader.icf
+    )
+    #mcux_add_mdk_linker_script(
+    #    TARGETS release
+    #    BASE_PATH ${SdkRootDirPath}
+    #    LINKER middleware/mcu_bootloader/targets/common/linker/arm/MIMXRT2663/MIMXRT2663_ram_flashloader.scf
+    #)
+    #mcux_add_mcux_linker_script(
+    #    TARGETS release
+    #    BASE_PATH ${SdkRootDirPath}
+    #    LINKER middleware/mcu_bootloader/targets/common/linker/mcuxpresso/MIMXRT2663/MIMXRT2663_ram_flashloader.ld
+    #)
+    # mcux_add_armgcc_linker_script(
+        # TARGETS release
+        # BASE_PATH ${SdkRootDirPath}
+        # LINKER middleware/mcu_bootloader/targets/common/linker/gcc/MIMXRT2663/MIMXRT2663_ram_flashloader.ld
+    # )
 endif()
 
 if(CONFIG_MCUX_PRJSEG_middleware.mcu-boot.LPC54018_ram_flashloader_linker)

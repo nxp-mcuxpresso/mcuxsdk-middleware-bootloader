@@ -13,6 +13,9 @@
 #if BL_FEATURE_SPINAND_MODULE_PERIPHERAL_FLEXSPI
 #include "flexspi_nand_flash.h"
 #endif // BL_FEATURE_SPINAND_MODULE_PERIPHERAL_FLEXSPI
+#if BL_FEATURE_SPINAND_MODULE_PERIPHERAL_XSPI
+#include "xspi_nand_flash.h"
+#endif // BL_FEATURE_SPINAND_MODULE_PERIPHERAL_XSPI
 #include <string.h>
 #include "bl_context.h"
 #include "crc32.h"
@@ -113,7 +116,12 @@ static status_t spinand_memory_write_and_verify(uint32_t pageAddr, uint32_t leng
 
 static status_t spinand_memory_erase_and_verify(uint32_t blockAddr);
 
+#if BL_FEATURE_SPINAND_MODULE_PERIPHERAL_FLEXSPI
 static status_t spinand_memory_spi_init(flexspi_nand_config_t *config);
+#endif
+#if BL_FEATURE_SPINAND_MODULE_PERIPHERAL_XSPI
+static status_t spinand_memory_spi_init(xspi_nand_config_t *config);
+#endif
 
 static status_t spinand_memory_read_page(uint32_t pageAddr, uint32_t length, uint8_t *buffer);
 
@@ -220,6 +228,7 @@ bool is_nand_address_type_valid(uint32_t type)
     return is_valid;
 }
 
+#if BL_FEATURE_SPINAND_MODULE_PERIPHERAL_FLEXSPI
 // See qspi_memory.h for documentation on this function.
 status_t spinand_mem_init(void)
 {
@@ -288,6 +297,19 @@ status_t spinand_mem_init(void)
 
     return status;
 }
+#endif
+
+#if BL_FEATURE_SPINAND_MODULE_PERIPHERAL_XSPI
+status_t spinand_mem_init(void)
+{
+    /*
+     * NOTE: The SPI NAND instruction set may be switched during Boot
+     *       So, here bootloader doesn't try to read the configuration
+     *       block based on Fuse settings.
+     */
+    return kStatus_Fail;
+}
+#endif
 
 #if BL_FEATURE_GEN_KEYBLOB
 status_t check_update_keyblob_info(void *config)
@@ -415,7 +437,13 @@ status_t nand_generate_fcb(spinand_fcb_t *fcb, spinand_img_option_t *option)
 
         serial_nand_config_option_t *nand_option = (serial_nand_config_option_t *)option->nand_option_addr;
 
+#if BL_FEATURE_SPINAND_MODULE_PERIPHERAL_FLEXSPI
         status = flexspi_nand_get_config(SPINAND_INSTANCE, &fcb->config, nand_option);
+#endif
+#if BL_FEATURE_SPINAND_MODULE_PERIPHERAL_XSPI
+        status = xspi_nand_get_config(SPINAND_INSTANCE, &fcb->config, nand_option);
+#endif
+
         if (status != kStatus_Success)
         {
             break;
@@ -909,7 +937,12 @@ status_t spinand_mem_write(uint32_t address, uint32_t length, const uint8_t *buf
                 // Start a new page write. The address must page size aligned.
                 if (columnAddr != 0)
                 {
+#if BL_FEATURE_SPINAND_MODULE_PERIPHERAL_FLEXSPI
                     status = kStatus_FlexSPINAND_WriteAlignmentError;
+#endif
+#if BL_FEATURE_SPINAND_MODULE_PERIPHERAL_XSPI
+                    status = kStatus_XSPINAND_WriteAlignmentError;
+#endif
                     break;
                 }
                 s_spinandContext.writeBufferOffset = columnAddr;
@@ -1374,7 +1407,12 @@ status_t spinand_mem_update_fcb(spinand_fcb_t *config)
     // ECC and CRC will ensure the accuracy.
     assert(config);
 
+#if BL_FEATURE_SPINAND_MODULE_PERIPHERAL_FLEXSPI
     status_t status, returnStatus = kStatus_FlexSPINAND_DbbtUpdateFail;
+#endif
+#if BL_FEATURE_SPINAND_MODULE_PERIPHERAL_XSPI
+    status_t status, returnStatus = kStatus_XSPINAND_DbbtUpdateFail;
+#endif
 
     uint32_t i;
     uint32_t pageAddr;
@@ -1488,7 +1526,12 @@ status_t spinand_mem_update_dbbt(spinand_fcb_t *config)
     // ECC and CRC will ensure the accuracy.
     assert(config);
 
+#if BL_FEATURE_SPINAND_MODULE_PERIPHERAL_FLEXSPI
     status_t status, returnStatus = kStatus_FlexSPINAND_DbbtUpdateFail;
+#endif
+#if BL_FEATURE_SPINAND_MODULE_PERIPHERAL_XSPI
+    status_t status, returnStatus = kStatus_XSPINAND_DbbtUpdateFail;
+#endif
 
     uint16_t i;
     uint32_t pageAddr;
@@ -1613,13 +1656,19 @@ status_t spinand_memory_erase_and_verify(uint32_t blockAddr)
     else
     {
         // If not all 0xFFs, means erase operation is failed.
+#if BL_FEATURE_SPINAND_MODULE_PERIPHERAL_FLEXSPI
         return kStatus_FlexSPINAND_EraseBlockFail;
+#endif
+#if BL_FEATURE_SPINAND_MODULE_PERIPHERAL_XSPI
+        return kStatus_XSPINAND_EraseBlockFail;
+#endif
     }
 #else
     return spinand_memory_erase_block(blockAddr);
 #endif // defined(SPI_NAND_ERASE_VERIFY)
 }
 
+#if BL_FEATURE_SPINAND_MODULE_PERIPHERAL_FLEXSPI
 status_t spinand_memory_spi_init(flexspi_nand_config_t *config)
 {
     assert(config);
@@ -1629,7 +1678,6 @@ status_t spinand_memory_spi_init(flexspi_nand_config_t *config)
 #error "Unknown peripheral init function."
 #endif
 }
-
 static status_t spinand_memory_read_page(uint32_t pageAddr, uint32_t length, uint8_t *buffer)
 {
 #if BL_FEATURE_SPINAND_MODULE_PERIPHERAL_FLEXSPI
@@ -1656,6 +1704,46 @@ static status_t spinand_memory_erase_block(uint32_t blockAddr)
 #error "Unsupported Peripheral for SPI NAND"
 #endif // BL_FEATURE_SPINAND_MODULE_PERIPHERAL_FLEXSPI
 }
+#endif
+
+#if BL_FEATURE_SPINAND_MODULE_PERIPHERAL_XSPI
+status_t spinand_memory_spi_init(xspi_nand_config_t *config)
+{
+    assert(config);
+#if BL_FEATURE_SPINAND_MODULE_PERIPHERAL_XSPI
+    return xspi_nand_init(SPINAND_INSTANCE, config);
+#else
+#error "Unknown peripheral init function."
+#endif
+}
+
+static status_t spinand_memory_read_page(uint32_t pageAddr, uint32_t length, uint8_t *buffer)
+{
+#if BL_FEATURE_SPINAND_MODULE_PERIPHERAL_XSPI
+    return xspi_nand_read_page(SPINAND_INSTANCE, &s_spinandFcb.config, pageAddr, (uint32_t *)buffer, length);
+#else
+#error "Unsupported Peripheral for SPI NAND"
+#endif // BL_FEATURE_SPINAND_MODULE_PERIPHERAL_XSPI
+}
+
+static status_t spinand_memory_program_page(uint32_t pageAddr, uint32_t length, uint8_t *buffer)
+{
+#if BL_FEATURE_SPINAND_MODULE_PERIPHERAL_XSPI
+    return xspi_nand_program_page(SPINAND_INSTANCE, &s_spinandFcb.config, pageAddr, (uint32_t *)buffer, length);
+#else
+#error "Unsupported Peripheral for SPI NAND"
+#endif // BL_FEATURE_SPINAND_MODULE_PERIPHERAL_XSPI
+}
+
+static status_t spinand_memory_erase_block(uint32_t blockAddr)
+{
+#if BL_FEATURE_SPINAND_MODULE_PERIPHERAL_XSPI
+    return xspi_nand_erase_block(SPINAND_INSTANCE, &s_spinandFcb.config, blockAddr);
+#else
+#error "Unsupported Peripheral for SPI NAND"
+#endif // BL_FEATURE_SPINAND_MODULE_PERIPHERAL_XSPI
+}
+#endif
 
 static bool is_block_crc32_check_pass(const uint32_t *start, uint32_t length)
 {
