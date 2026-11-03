@@ -13,11 +13,11 @@ void LPSPI_SetSystemIRQ(uint32_t instance, PeripheralSystemIRQSetting set)
 {
     if (set == kPeripheralEnableIRQ)
     {
-        NVIC_EnableIRQ(HSP_LPSPI0_IRQn);
+        NVIC_EnableIRQ(HSP__LPSPI_0_IRQn);
     }
     else
     {
-        NVIC_DisableIRQ(HSP_LPSPI0_IRQn);
+        NVIC_DisableIRQ(HSP__LPSPI_0_IRQn);
     }
 }
 

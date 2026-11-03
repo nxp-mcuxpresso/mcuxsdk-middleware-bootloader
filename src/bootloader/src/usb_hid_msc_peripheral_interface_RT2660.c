@@ -241,7 +241,7 @@ status_t usb_device_full_init(const peripheral_descriptor_t *self, serial_byte_r
     IRQn_Type irqNumber;
 
 #if defined(USB_DEVICE_CONFIG_EHCI) && (USB_DEVICE_CONFIG_EHCI > 0U)
-    irqNumber = COMM_USB0_IRQn;
+    irqNumber = COMM__USBHS_IRQn;
 #endif
 #if defined(USB_DEVICE_CONFIG_KHCI) && (USB_DEVICE_CONFIG_KHCI > 0U)
     uint8_t usbDeviceKhciIrq[] = USB_IRQS;

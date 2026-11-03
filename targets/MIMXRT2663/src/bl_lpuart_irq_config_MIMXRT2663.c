@@ -14,11 +14,11 @@ void LPUART_SetSystemIRQ(uint32_t instance, PeripheralSystemIRQSetting set)
 {
     if (set == kPeripheralEnableIRQ)
     {
-        NVIC_EnableIRQ(HSP_LPUART0_IRQn);
+        NVIC_EnableIRQ(HSP__LPUART_0_IRQn);
     }
     else
     {
-        NVIC_DisableIRQ(HSP_LPUART0_IRQn);
+        NVIC_DisableIRQ(HSP__LPUART_0_IRQn);
     }
 }
 

@@ -79,7 +79,7 @@ static inline void IOMUXC_RestoreDefault(uint32_t muxRegister,
 #define UART0_TX_GPIO_PIN_NUM (30) // GPIO1[30]
 
 //! peripheral interrupt configurations
-#define UART0_RX_GPIO_IRQn HSP_GPIO1_CH0_IRQn
+#define UART0_RX_GPIO_IRQn HSP__GPIO_1_CH0_IRQn
 #define UART0_RX_GPIO_IRQHandler HSP_GPIO1_CH0_IRQHandler
 
 /*====================== LPSPI Slave IOMUXC Definitions (for Serial Boot) ===========================*/
