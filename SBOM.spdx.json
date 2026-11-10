@@ -2,20 +2,20 @@
   "SPDXID": "SPDXRef-DOCUMENT",
   "spdxVersion": "SPDX-2.3",
   "creationInfo": {
-    "created": "2025-06-10T06:39:49Z",
+    "created": "2026-11-10T02:28:20Z",
     "creators": [
       "Organization: NXP"
     ],
-    "licenseListVersion": "3.20"
+    "licenseListVersion": "3.28"
   },
-  "name": "mcuxsdk-middleware-bootloader-v25.06.00",
+  "name": "mcuxsdk-middleware-bootloader-v26.12.00",
   "dataLicense": "CC0-1.0",
-  "documentNamespace": "https://nxp.com/spdx/791ec019-be82-4544-8ba6-acf01d4b218c",
+  "documentNamespace": "https://nxp.com/spdx/d4caa352-1b38-413c-9dc7-4d73ce409f3e",
   "packages": [
     {
-      "SPDXID": "SPDXRef-package-791ec019-be82-4544-8ba6-acf01d4b218c",
+      "SPDXID": "SPDXRef-package-d4caa352-1b38-413c-9dc7-4d73ce409f3e",
       "name": "mcuxsdk-middleware-bootloader",
-      "versionInfo": "v25.06.00",
+      "versionInfo": "v26.12.00",
       "licenseConcluded": "(BSD-3-Clause)",
       "licenseDeclared": "(BSD-3-Clause)",
       "downloadLocation": "https://github.com/nxp-mcuxpresso/mcuxsdk-middleware-bootloader",
@@ -31,19 +31,19 @@
       "licenseConcluded": "BSD-2-Clause",
       "licenseDeclared": "BSD-2-Clause",
       "homepage": "http://launchpad.net/python-msp430-tools/",
-      "downloadLocation": "https://pypi.org/project/python-msp430-tools//0.9.2",
+      "downloadLocation": "NOASSERTION",
       "originator": "Organization: pypi",
       "supplier": "NOASSERTION",
       "externalRefs": [
         {
-          "referenceCategory": "PACKAGE-MANAGER",
-          "referenceLocator": "pkg:pypi/python-msp430-tools@0.9.2",
-          "referenceType": "purl"
-        },
-        {
           "referenceCategory": "OTHER",
           "referenceLocator": "ec56deb7-37cd-4932-8c18-0a59ab08b66e",
           "referenceType": "BlackDuck-ComponentOrigin"
+        },
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:pypi/python-msp430-tools@0.9.2",
+          "referenceType": "purl"
         }
       ],
       "filesAnalyzed": false
@@ -53,13 +53,12 @@
     {
       "spdxElementId": "SPDXRef-DOCUMENT",
       "relationshipType": "DESCRIBES",
-      "relatedSpdxElement": "SPDXRef-package-791ec019-be82-4544-8ba6-acf01d4b218c"
+      "relatedSpdxElement": "SPDXRef-package-d4caa352-1b38-413c-9dc7-4d73ce409f3e"
     },
     {
-      "spdxElementId": "SPDXRef-package-791ec019-be82-4544-8ba6-acf01d4b218c",
-      "relationshipType": "OTHER",
-      "relatedSpdxElement": "SPDXRef-package-1578ea81-8a2f-4bbe-9dc5-56eab2cf127f",
-      "comment": "Separate Work"
+      "spdxElementId": "SPDXRef-package-d4caa352-1b38-413c-9dc7-4d73ce409f3e",
+      "relationshipType": "DYNAMIC_LINK",
+      "relatedSpdxElement": "SPDXRef-package-1578ea81-8a2f-4bbe-9dc5-56eab2cf127f"
     }
   ]
 }
