@@ -129,15 +129,15 @@ void spi_pinmux_config(uint32_t instance, pinmux_type_t pinmux)
             break;
 #endif // #if BL_ENABLE_PINMUX_SPI1
 #if BL_ENABLE_PINMUX_SPI0
-        case 1:
+        case 0:
             switch (pinmux)
             {
                 case kPinmuxType_Default:
-                    SPI1_RestoreDefault();
+                    SPI0_RestoreDefault();
                     break;
                 case kPinmuxType_Peripheral:
                 case kPinmuxType_PollForActivity:
-                    SPI1_InitPins();
+                    SPI0_InitPins();
                     break;
                 default:
                     break;

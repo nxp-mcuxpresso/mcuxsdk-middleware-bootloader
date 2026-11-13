@@ -82,7 +82,7 @@ static serial_byte_receive_func_t s_lpspi_app_data_sink_callback;
 //! @brief Implementation of LPSPI0 handler named in startup code.
 //!
 //! Passes instance to generic LPSPI IRQ handler.
-void LPSPI0_IRQHandler()
+void HSP_LPSPI0_IRQHandler()
 {
     lpspi_slave_irq_handler(0);
 }

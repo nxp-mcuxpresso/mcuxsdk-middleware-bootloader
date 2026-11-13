@@ -81,13 +81,13 @@ void UART0_RestoreDefault(void);              /* Function assigned for the Corte
  * @brief Configures pin routing and optionally pin electrical features.
  *
  */
-void SPI1_InitPins(void);                     /* Function assigned for the Cortex-M33 */
+void SPI0_InitPins(void);                     /* Function assigned for the Cortex-M33 */
 
 /*!
  * @brief Configures pin routing and optionally pin electrical features.
  *
  */
-void SPI1_RestoreDefault(void);               /* Function assigned for the Cortex-M33 */
+void SPI0_RestoreDefault(void);               /* Function assigned for the Cortex-M33 */
 
 #if defined(__cplusplus)
 }

@@ -128,41 +128,28 @@ void UART0_RestoreDefault(void) {
     }
 }
 
-
-/*
- * TEXT BELOW IS USED AS SETTING FOR TOOLS *************************************
-SPI1_InitPins:
-- options: {callFromInitBoot: 'false', coreID: cm33, enableClock: 'false'}
-- pin_list:
-  - {pin_num: B4, peripheral: LPSPI1, signal: SCK, pin_signal: GPIO_AON_04, pull_keeper_select: Keeper, drive_strength: High}
-  - {pin_num: C7, peripheral: LPSPI1, signal: PCS0, pin_signal: GPIO_AON_05, pull_keeper_select: Keeper, drive_strength: High}
-  - {pin_num: E7, peripheral: LPSPI1, signal: SOUT, pin_signal: GPIO_AON_06, pull_keeper_select: Keeper, drive_strength: High}
-  - {pin_num: C6, peripheral: LPSPI1, signal: SIN, pin_signal: GPIO_AON_07, pull_keeper_select: Keeper, drive_strength: High}
- * BE CAREFUL MODIFYING THIS COMMENT - IT IS YAML SETTINGS FOR TOOLS ***********
- */
-
 /* FUNCTION ************************************************************************************************************
  *
- * Function Name : SPI1_InitPins, assigned for the Cortex-M33 core.
+ * Function Name : SPI0_InitPins, assigned for the Cortex-M33 core.
  * Description   : Configures pin routing and optionally pin electrical features.
  *
  * END ****************************************************************************************************************/
-void SPI1_InitPins(void) {
- 
+void SPI0_InitPins(void) {
+    /* LPSPI0_SOUT*/
+    LPSPI0_SLAVE_SDO_MUX_REG = LPSPI0_SLAVE_SDO_MUX_VAL;
+    LPSPI0_SLAVE_SDO_DAISY_REG = LPSPI0_SLAVE_DAISY_VALUE;
+
+    /* LPSPI0_SCK*/
+    LPSPI0_SLAVE_SCK_MUX_REG = LPSPI0_SLAVE_SCK_MUX_VAL;
+    LPSPI0_SLAVE_SCK_DAISY_REG = LPSPI0_SLAVE_DAISY_VALUE;
+    /* LPSPI0_SIN*/
+    LPSPI0_SLAVE_SDI_MUX_REG = LPSPI0_SLAVE_SIN_MUX_VAL;
+    LPSPI0_SLAVE_SDI_DAISY_REG = LPSPI0_SLAVE_DAISY_VALUE;
+    /* LPSPI0_PCS */
+    LPSPI0_SLAVE_PCS0_MUX_REG = LPSPI0_SLAVE_PCS0_MUX_VAL;
+    LPSPI0_SLAVE_PCS0_DAISY_REG = LPSPI0_SLAVE_DAISY_VALUE;
+
 }
-
-
-/*
- * TEXT BELOW IS USED AS SETTING FOR TOOLS *************************************
-SPI1_RestoreDefault:
-- options: {callFromInitBoot: 'false', coreID: cm33, enableClock: 'false'}
-- pin_list:
-  - {pin_num: B4, peripheral: RGPIO1, signal: 'gpio_io, 04', pin_signal: GPIO_AON_04, pull_keeper_select: Pull, drive_strength: High}
-  - {pin_num: C7, peripheral: RGPIO1, signal: 'gpio_io, 05', pin_signal: GPIO_AON_05, pull_keeper_select: Pull, drive_strength: High}
-  - {pin_num: E7, peripheral: RGPIO1, signal: 'gpio_io, 06', pin_signal: GPIO_AON_06, pull_keeper_select: Pull, drive_strength: High}
-  - {pin_num: C6, peripheral: RGPIO1, signal: 'gpio_io, 07', pin_signal: GPIO_AON_07, pull_keeper_select: Pull, drive_strength: High}
- * BE CAREFUL MODIFYING THIS COMMENT - IT IS YAML SETTINGS FOR TOOLS ***********
- */
 
 /* FUNCTION ************************************************************************************************************
  *
@@ -170,7 +157,15 @@ SPI1_RestoreDefault:
  * Description   : Configures pin routing and optionally pin electrical features.
  *
  * END ****************************************************************************************************************/
-void SPI1_RestoreDefault(void) {
+void SPI0_RestoreDefault(void) {
+    /* LPSPI0_SCK*/
+    LPSPI0_SLAVE_SCK_MUX_REG = LPSPI0_SLAVE_INACTIVE_MUX_VAL;
+    /* LPSPI0_SIN*/
+    LPSPI0_SLAVE_SDI_MUX_REG = LPSPI0_SLAVE_INACTIVE_MUX_VAL;
+    /* LPSPI0_SOUT*/
+    LPSPI0_SLAVE_SDO_MUX_REG = LPSPI0_SLAVE_INACTIVE_MUX_VAL;
+    /* LPSPI0_PCS */
+    LPSPI0_SLAVE_PCS0_MUX_REG = LPSPI0_SLAVE_INACTIVE_MUX_VAL;
 
 }
 

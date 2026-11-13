@@ -83,7 +83,7 @@ static inline void IOMUXC_RestoreDefault(uint32_t muxRegister,
 #define UART0_RX_GPIO_IRQHandler HSP_GPIO1_CH0_IRQHandler
 
 /*====================== LPSPI Slave IOMUXC Definitions (for Serial Boot) ===========================*/
-#define BL_ENABLE_PINMUX_LPSPI0 (BL_CONFIG_LPSPI_0)
+#define BL_ENABLE_PINMUX_SPI0 (BL_CONFIG_LPSPI_0)
 /* LPSPI0 PINMUX Info  */
 #define LPSPI0_SLAVE_SCK_MUX_REG MAIN__IOMUXC->PIO[52]
 #define LPSPI0_SLAVE_SDO_MUX_REG MAIN__IOMUXC->PIO[53]
